@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warehouse inventory</title>
+  </head>
+  <body>
+    <h1>Warehouse inventory</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul>
+          {% for category, message in messages %}
+            <li class="{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <h2>Create a warehouse</h2>
+    <form action="{{ url_for('warehouse.create_warehouse') }}" method="post">
+      <label for="name">Name</label>
+      <input id="name" name="name" required>
+      <label for="capacity">Size</label>
+      <input id="capacity" name="capacity" type="number" min="0" step="any" required>
+      <button type="submit">Create</button>
+    </form>
+
+    <h2>Warehouses</h2>
+    {% if warehouses %}
+      {% for warehouse in warehouses %}
+        <section>
+          <h3>{{ warehouse.name }}</h3>
+          <p>Size: {{ warehouse.stock.tilavuus }}</p>
+          <p>Saldo: {{ warehouse.stock.saldo }}</p>
+          <p>Space remaining: {{ warehouse.stock.paljonko_mahtuu() }}</p>
+          <form action="{{ url_for('warehouse.update_stock', warehouse_id=warehouse.id) }}" method="post">
+            <label for="amount-{{ warehouse.id }}">Amount</label>
+            <input id="amount-{{ warehouse.id }}" name="amount" type="number" min="0" step="any" required>
+            <button name="action" value="add" type="submit">Add stock</button>
+            <button name="action" value="withdraw" type="submit">Withdraw stock</button>
+          </form>
+        </section>
+      {% endfor %}
+    {% else %}
+      <p>No warehouses have been created.</p>
+    {% endif %}
+  </body>
+</html>
